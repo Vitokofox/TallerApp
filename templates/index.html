@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Registro de Mantención</h1>
+    <p>Complete el formulario con los datos de la sierra.</p>
+</div>
+
+<div class="card">
+    <form action="{{ url_for('add_record') }}" method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="fecha">Fecha</label>
+                <input type="date" id="fecha" name="fecha" required>
+            </div>
+
+            <div class="form-group">
+                <label for="responsable_display">Responsable</label>
+                <input type="text" id="responsable_display" value="{{ g.user }}" readonly
+                    style="cursor: not-allowed; opacity: 0.7; background-color: var(--input-bg);">
+            </div>
+
+            <div class="form-group">
+                <label for="codigo">Código Sierra</label>
+                <input type="text" id="codigo" name="codigo" list="lista-sierras" placeholder="Ej: I-001"
+                    autocomplete="off" required>
+                <datalist id="lista-sierras">
+                    {% for sierra in sierras %}
+                    <option value="{{ sierra.codigo }}">
+                        {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="jornada">Jornada</label>
+                <select id="jornada" name="jornada" required>
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="Mañana">Mañana</option>
+                    <option value="Tarde">Tarde</option>
+                    <option value="Noche">Noche</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="centro">Centro</label>
+                <select id="centro" name="centro" required placeholder="Centro de Costo / Ubicación">
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="Nueva Aldea">Nueva Aldea</option>
+                    <option value="Cholguan">Cholguan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="proceso">Tipo de Proceso</label>
+                <select id="proceso" name="proceso" required>
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="Afilado">Afilado</option>
+                    <option value="Reparación">Reparación</option>
+                    <option value="Inspección">Inspección</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+        </div>
+
+
+
+        <div class="form-group">
+            <label>Certificación</label>
+
+            <div class="checkbox-group">
+                <label class="h1">Maquina</label>
+                <input type="radio" name="maquina" value="MIT" required> MIT
+                <input type="radio" name="maquina" value="PRINCIPAL"> PRINCIPAL
+                <input type="radio" name="maquina" value="N/A"> No Aplica
+            </div>
+            <br>
+
+            <div class="checkbox-group">
+                <label>Afilado</label>
+                <input type="radio" name="afilado" value="CA-200" required> CA-200
+                <input type="radio" name="afilado" value="CAL-300"> CAL-300
+                <input type="radio" name="afilado" value="CA-300"> CA-300
+                <input type="radio" name="afilado" value="N/A"> No Aplica
+            </div>
+            <br>
+            <div class="checkbox-group">
+                <label>Tensionado</label>
+                <input type="radio" name="tensionado" value="R100" required> R100
+                <input type="radio" name="tensionado" value="Manual"> Manual
+                <input type="radio" name="tensionado" value="N/A"> No Aplica
+            </div>
+            <br>
+            <div class="checkbox-group">
+                <label>Estelitado</label>
+                <div>
+                    <input type="radio" name="estelitado" value="Si" required> Si
+                    <input type="radio" name="estelitado" value="No"> No
+                    <input type="radio" name="estelitado" value="N/A"> No Aplica
+                </div>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="grieta">Cantidad de Grieta</label>
+                <input type="number" step="1" id="grieta" name="grieta" placeholder="0" required>
+            </div>
+            <div class="form-group">
+                <label for="kerf">Kerf del Diente</label>
+                <input type="number" step="0.1" id="kerf" name="kerf" placeholder="0.0" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="observacion">Observación</label>
+            <textarea id="observacion" name="observacion" rows="3" placeholder="Información adicional..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar Registro</button>
+    </form>
+</div>
+
+<script>
+    // Set default date to today
+    document.getElementById('fecha').valueAsDate = new Date();
+</script>
+{% endblock %}

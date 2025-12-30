@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Historial de Mantenciones</h1>
+
+    <!-- Filter Form -->
+    <div class="card" style="margin-bottom: 2rem; padding: 1.5rem;">
+        <form method="GET" action="{{ url_for('view_records') }}"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="start_date">Fecha Desde</label>
+                <input type="date" id="start_date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="end_date">Fecha Hasta</label>
+                <input type="date" id="end_date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter_responsable">Responsable</label>
+                <select id="filter_responsable" name="responsable">
+                    <option value="">Todos</option>
+                    {% for u in users %}
+                    <option value="{{ u.full_name }}" {% if request.args.get('responsable')==u.full_name %}selected{%
+                        endif %}>{{ u.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter_centro">Centro</label>
+                <input type="text" id="filter_centro" name="centro" list="lista-centros"
+                    value="{{ request.args.get('centro', '') }}" placeholder="Todos">
+                <datalist id="lista-centros">
+                    <option value="Nueva Aldea">
+                    <option value="Cholguan">
+                </datalist>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="filter_codigo">Código</label>
+                <input type="text" id="filter_codigo" name="codigo" list="lista-sierras-filter"
+                    value="{{ request.args.get('codigo', '') }}" placeholder="Todos">
+                <datalist id="lista-sierras-filter">
+                    {% for s in sierras %}
+                    <option value="{{ s.codigo }}">
+                        {% endfor %}
+                </datalist>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="margin-bottom: 0;">Filtrar</button>
+                <a href="{{ url_for('view_records') }}" class="btn btn-secondary" style="margin-bottom: 0;">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 1rem;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Nuevo Registro</a>
+        <!-- Download includes current filters -->
+        <a href="{{ url_for('export_csv', **request.args) }}" class="btn btn-primary"
+            style="margin-top: 0; width: auto;">Descargar CSV</a>
+    </div>
+</div>
+
+<div class="card table-container">
+    {% if rows %}
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Código</th>
+                <th>Responsable</th>
+                <th>Proceso</th>
+                <th>Jornada</th>
+                <th>Observación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.fecha }}</td>
+                <td>
+                    <a href="#" class="view-details"
+                        style="color: var(--primary); text-decoration: none; font-weight: bold;"
+                        data-fecha="{{ row.fecha }}" data-codigo="{{ row.codigo }}"
+                        data-responsable="{{ row.responsable }}" data-proceso="{{ row.proceso }}"
+                        data-jornada="{{ row.jornada }}" data-centro="{{ row.centro or '' }}"
+                        data-maquina="{{ row.maquina or '' }}" data-afilado="{{ row.afilado or '' }}"
+                        data-tensionado="{{ row.tensionado or '' }}" data-estelitado="{{ row.estelitado or '' }}"
+                        data-grieta="{{ row.grieta or 0 }}" data-kerf="{{ row.kerf or 0 }}"
+                        data-observacion="{{ row.observacion or '' }}">
+                        {{ row.codigo }}
+                    </a>
+                </td>
+                <td>{{ row.responsable }}</td>
+                <td>{{ row.proceso }}</td>
+                <td>{{ row.jornada }}</td>
+                <td>{{ row.observacion }}</td>
+                <td>
+                    <!-- Future: Edit/Delete buttons -->
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">#{{ row.id }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No hay registros aún.</p>
+    {% endif %}
+</div>
+
+
+<!-- Details Modal -->
+<div id="detailsModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content card">
+        <div class="modal-header">
+            <h2 id="modalTitle" style="margin: 0; color: var(--primary);">Detalles de Mantención</h2>
+            <button onclick="closeModal()" class="btn-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>Fecha</label>
+                    <span id="m_fecha"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Código</label>
+                    <span id="m_codigo" style="font-weight: bold;"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Responsable</label>
+                    <span id="m_responsable"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Centro</label>
+                    <span id="m_centro"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Proceso</label>
+                    <span id="m_proceso"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Jornada</label>
+                    <span id="m_jornada"></span>
+                </div>
+
+                <!-- Technical Details -->
+                <div class="detail-item">
+                    <label>Máquina</label>
+                    <span id="m_maquina"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Afilado</label>
+                    <span id="m_afilado"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Tensionado</label>
+                    <span id="m_tensionado"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Estelitado</label>
+                    <span id="m_estelitado"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Grieta</label>
+                    <span id="m_grieta"></span>
+                </div>
+                <div class="detail-item">
+                    <label>Kerf</label>
+                    <span id="m_kerf"></span>
+                </div>
+            </div>
+
+            <div class="detail-full">
+                <label>Observación</label>
+                <p id="m_observacion"
+                    style="background: var(--input-bg); padding: 1rem; border-radius: 8px; margin-top: 0.5rem; white-space: pre-wrap;">
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+        border: 1px solid var(--border);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .btn-close:hover {
+        color: var(--text);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .detail-item label,
+    .detail-full label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .detail-item span {
+        font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+<script>
+    const modal = document.getElementById('detailsModal');
+
+    function closeModal() {
+        modal.style.display = 'none';
+    }
+
+    // Close on outside click
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // Attach click handlers
+    document.querySelectorAll('.view-details').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const data = e.target.dataset;
+
+            // Populate fields
+            document.getElementById('m_fecha').textContent = data.fecha;
+            document.getElementById('m_codigo').textContent = data.codigo;
+            document.getElementById('m_responsable').textContent = data.responsable;
+            document.getElementById('m_proceso').textContent = data.proceso;
+            document.getElementById('m_jornada').textContent = data.jornada;
+            document.getElementById('m_centro').textContent = data.centro || '-';
+
+            document.getElementById('m_maquina').textContent = data.maquina || '-';
+            document.getElementById('m_afilado').textContent = data.afilado || '-';
+            document.getElementById('m_tensionado').textContent = data.tensionado || '-';
+            document.getElementById('m_estelitado').textContent = data.estelitado || '-';
+
+            document.getElementById('m_grieta').textContent = data.grieta;
+            document.getElementById('m_kerf').textContent = data.kerf;
+
+            document.getElementById('m_observacion').textContent = data.observacion || 'Sin observaciones';
+
+            modal.style.display = 'flex';
+        });
+    });
+</script>
+{% endblock %}

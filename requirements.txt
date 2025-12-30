@@ -1,0 +1,4 @@
+Flask
+pystray
+Pillow
+pyinstaller

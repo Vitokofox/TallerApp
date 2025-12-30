@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Sierras - Taller</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="bg-overlay"></div>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <img src="{{ url_for('static', filename='img/logo-arauco-blanco.png') }}" alt="Arauco"
+                    style="height: 32px; display: block;">
+            </a>
+            <ul class="nav-links">
+                {% if g.user %}
+                <li><span style="color: var(--text-muted); font-size: 0.9rem; margin-right: 1rem;">Hola, {{ g.user
+                        }}</span></li>
+                <li><a href="{{ url_for('create_user') }}">Admin</a></li>
+                <li><a href="{{ url_for('index') }}">Nuevo Registro</a></li>
+                <li><a href="{{ url_for('view_records') }}">Historial</a></li>
+                <li><a href="{{ url_for('logout') }}" class="btn-secondary"
+                        style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Cambiar Usuario</a></li>
+                {% else %}
+                <!-- Login mode -->
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages" style="margin-bottom: 1.5rem;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem; animation: slideDown 0.3s ease; 
+                       background: {{ 'var(--primary-light)' if category == 'success' else '#fee2e2' }}; 
+                       color: {{ 'var(--primary)' if category == 'success' else '#b91c1c' }}; 
+                       border: 1px solid {{ 'var(--primary)' if category == 'success' else '#f87171' }};">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Taller de Afilado</p>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Inactivity Timeout (5 minutes = 300000 ms)
+        let inactivityTime = function () {
+            let time;
+            // Only active if logged in (user present in nav)
+            const isLoggedIn = document.querySelector('a[href*="logout"]');
+            if (!isLoggedIn) return;
+
+            window.onload = resetTimer;
+            document.onmousemove = resetTimer;
+            document.onkeypress = resetTimer;
+            document.ontouchstart = resetTimer; // Touchscreen support
+
+            function logout() {
+                window.location.href = "{{ url_for('logout') }}";
+            }
+
+            function resetTimer() {
+                clearTimeout(time);
+                time = setTimeout(logout, 300000); // 5 mins
+            }
+        };
+        inactivityTime();
+    </script>
+</body>
+
+</html>

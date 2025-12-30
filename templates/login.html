@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>¿Quién está operando hoy?</h1>
+    <p>Selecciona tu nombre para continuar.</p>
+</div>
+
+<div class="container" style="max-width: 800px;">
+    {% if users %}
+    <div class="form-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+        {% for user in users %}
+        <div class="card" style="text-align: center; position: relative; border: 1px solid var(--primary-color);">
+            <a href="{{ url_for('select_user', user_id=user.id) }}" style="text-decoration: none; display: block;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">👤</div>
+                <h3 style="margin-bottom: 0.2rem;">{{ user.nombres }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">{{ user.cargo }}</p>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center;">
+        <p>No hay usuarios registrados.</p>
+        <a href="{{ url_for('create_user') }}" class="btn btn-primary">Registrar Primer Usuario</a>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 3rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+        <a href="{{ url_for('create_user') }}" style="color: var(--primary-color); font-size: 0.9rem;">+ Registrar Nuevo
+            Personal</a>
+    </div>
+</div>
+{% endblock %}
